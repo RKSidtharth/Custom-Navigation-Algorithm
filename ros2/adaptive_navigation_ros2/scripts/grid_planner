@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""ROS 2 bridge for static, axis-aligned occupancy grids."""
+from math import floor
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, DurabilityPolicy
+from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import OccupancyGrid, Path
+from algorithms.adaptive.adaptive_planner import AdaptivePlanner
+from algorithms.adaptive.certified_direct import CertifiedDirect
+from integration.certified_map import CertifiedMap
+from integration.occupancy import from_occupancy
+
+
+class Bridge(Node):
+    def __init__(self):
+        super().__init__("adaptive_grid_planner")
+        self.declare_parameter("occupied_threshold", 65)
+        self.declare_parameter("planner", "adaptive")
+        self.certified = {"certified_suffix": CertifiedMap(),
+                          "certified_direct": CertifiedMap(CertifiedDirect)}
+        self.engine = self.start = None
+        qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(OccupancyGrid, "map", self.map_received, qos)
+        self.create_subscription(PoseStamped, "start", self.start_received, 10)
+        self.create_subscription(PoseStamped, "goal", self.goal_received, 10)
+        self.output = self.create_publisher(Path, "plan", 10)
+
+    def map_received(self, msg):
+        self.engine = None
+        info = msg.info
+        q = info.origin.orientation
+        if info.resolution <= 0 or max(abs(q.x),abs(q.y),abs(q.z),abs(abs(q.w)-1)) > 1e-6:
+            self.get_logger().error("Expected axis-aligned grid and positive resolution")
+            return
+        grid = from_occupancy(info.width,info.height,msg.data,
+                              self.get_parameter("occupied_threshold").value)
+        self.info,self.frame = info,msg.header.frame_id
+        choice = self.get_parameter("planner").value
+        if choice in self.certified:
+            geometry = (self.frame,info.resolution,info.origin.position.x,info.origin.position.y)
+            self.engine = self.certified[choice].update(grid,geometry)
+        elif choice == "adaptive":
+            self.engine = AdaptivePlanner(grid)
+        else:
+            self.get_logger().error("Unsupported planner parameter")
+
+    def start_received(self,msg):
+        self.start = msg
+
+    def cell(self,msg):
+        point,origin = msg.pose.position,self.info.origin.position
+        return (floor((point.y-origin.y)/self.info.resolution),
+                floor((point.x-origin.x)/self.info.resolution))
+
+    def goal_received(self,msg):
+        if not self.engine or not self.start:
+            self.get_logger().warn("Map and start are required")
+            return
+        if any(p.header.frame_id != self.frame for p in (self.start,msg)):
+            self.get_logger().error("Poses must use the occupancy grid frame")
+            return
+        result = self.engine.plan(self.cell(self.start), self.cell(msg))
+        path = Path()
+        path.header = msg.header
+        for row,col in result.path:
+            pose = PoseStamped()
+            pose.header = msg.header
+            pose.pose.position.x = self.info.origin.position.x+(col+.5)*self.info.resolution
+            pose.pose.position.y = self.info.origin.position.y+(row+.5)*self.info.resolution
+            pose.pose.orientation.w = 1.
+            path.poses.append(pose)
+        self.output.publish(path)
+
+
+if __name__ == "__main__":
+    rclpy.init()
+    node = Bridge()
+    try:
+        rclpy.spin(node)
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()

@@ -1,0 +1,13 @@
+size,layout,method,phase,seconds,cost,entries
+128,straight corridor,jps,cold,0.0012657910000086758,127.0,0
+128,straight corridor,jps,warm,0.0012637579999932314,127.0,0
+128,straight corridor,original,cold,0.0013058870000008937,127.0,1
+128,straight corridor,original,warm,0.00014796700000374585,127.0,1
+512,straight corridor,jps,cold,0.00506298600001287,511.0,0
+512,straight corridor,jps,warm,0.005024684999995088,511.0,0
+512,straight corridor,original,cold,0.005047398000016301,511.0,1
+512,straight corridor,original,warm,0.0003226850000146442,511.0,1
+1024,straight corridor,jps,cold,0.010403953999997384,1023.0,0
+1024,straight corridor,jps,warm,0.010346636000008402,1023.0,0
+1024,straight corridor,original,cold,0.010312542000008307,1023.0,1
+1024,straight corridor,original,warm,0.0005198439999958282,1023.0,1

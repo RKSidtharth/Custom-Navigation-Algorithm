@@ -1,0 +1,11 @@
+fixed [('all_lengths', 0.593, 2.918), ('astar', 1.932, 5.645), ('bidirectional_astar', 2.359, 10.872), ('cert', 0.173, 3.592), ('cert_astar', 0.197, 5.301), ('deferred', 0.147, 27.707), ('dijkstra', 7.146, 14.355), ('direct', 0.169, 3.511), ('dstar', 0.856, 28.465), ('eager', 0.339, 27.205), ('greedy', 0.954, 3.511), ('jps', 1.937, 4.137), ('theta_star', 4.631, 25.365)]
+closed [('all_lengths', 0.559, 1.857), ('astar', 0.658, 4.131), ('bidirectional_astar', 0.914, 8.273), ('cert', 0.065, 2.554), ('cert_astar', 0.069, 2.834), ('deferred', 0.084, 8.696), ('dijkstra', 3.048, 11.847), ('direct', 0.055, 2.747), ('dstar', 0.62, 8.155), ('eager', 0.275, 8.515), ('greedy', 0.588, 2.572), ('jps', 1.05, 3.984)]
+closed cert 36 48
+closed direct 36 48
+closed astar 36 48
+closed dstar 36 48
+free_motion cert 20 24
+free_motion direct 20 24
+free_motion theta_star 21 24
+free_motion rrt 10 24
+free_motion rrt_star 13 24

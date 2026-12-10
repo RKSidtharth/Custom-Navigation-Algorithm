@@ -1,0 +1,11 @@
+# Review verdict
+The method survives as an engineering optimization in a specified software workload. Novelty, general superiority, fixed RAM enforcement and onboard readiness do not survive review.
+
+- Replanning with unmodified D* Lite after every update is a legitimate API comparison but is a weak control for task-level scheduling. Guarded D* Lite, deferred D* Lite and the A* fallback distinguish the route-policy advantage from a new search algorithm.
+- A 19-cell-wide synthetic map and uniform random cell discovery do not reproduce an actual sensor field of view, transform delays, localization error, dynamic dwell times or actuator limits. The primary test includes only real start advances; unreachable scenarios remain in the broad suite.
+- Benchmarks maintain the fixed goal when appropriate. Changes to the goal force a D* Lite restart in this API; goal-change timing cannot be generalized to every incremental planner. The D* Lite implementation conservatively repairs equal first keys and may be slower than other implementations.
+- The memory experiment budgets the algorithm's estimated allocations. Interpreter residency is tens of megabytes. A 64 KiB whole-process embedded claim would be false. The new method may still allocate O(V) temporary state after a failed certificate.
+- Clearance sampling certifies a conservative distance on static occupancy geometry. Neither moving people nor turn feasibility follow from this check. Certified reuse is safe only for serialized edits in the specified cost and collision model. An unseen obstacle opening or missed map delta breaks the lower-bound argument.
+- The primary experiment, ablations, operations and oracle were run by the implementer. The absence of a counterexample supports tested behavior; an independently replicated ROS field trial and external technical review remain open.
+
+Motion trace bias was directly observed: route tie-breaking changes the likelihood that the next start lies on each planner's retained path. The same inputs are necessary for a paired benchmark but not sufficient for a fair deployment interpretation. A counterbalanced D* Lite-generated motion sensitivity is in reverse.csv. For a vehicle following its own successful route, both controllers can frequently take the same inexpensive branch. A future onboard trial must log the route actually followed.

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptive-navigation-algorithm-lab"
+version = "0.1.0"
+description = "Classical path-planning research and benchmarking tools"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+analysis = ["matplotlib>=3.7", "psutil>=5.9"]
+
+[tool.setuptools.packages.find]
+include = ["algorithms*", "core*", "environments*", "benchmarks*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

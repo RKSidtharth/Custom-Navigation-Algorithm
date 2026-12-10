@@ -1,0 +1,12 @@
+# Hostile technical review
+This is a reproducible adversarial review by the same research agent. Independent external replication is outstanding.
+
+1. Broad novelty fails the literature comparison. Carlson et al. already describe orthogonal jump caching and neighboring-stripe invalidation on edits. The present implementation makes a narrower storage and invalidation choice. The practical value of a memory cap cannot be inferred from settings that never saturate it.
+2. A fresh Dijkstra comparison is stronger than comparing against A* alone, but shared GridMap code could hide a collision bug. An independently coded eight-neighbor oracle addressed that on all 512 binary 3×3 grids. Larger dynamic layouts still lack exhaustive coverage.
+3. Changing an occupancy bit is a serialized point update. The actual ROS subscription replaces the planner on every full map message. Publishing edited-map cache speedups as measured ROS replanning latency would be incorrect.
+4. The five holdout seed blocks provide limited inference. Structured maps repeat geometry; warm queries repeat endpoints. All trials ran on one shared host without CPU pinning. Background work may affect wall time. Statistical comparisons are exploratory and pooled outliers were retained. Tukey upper-fence counts on pooled latency were A* 13, JPS 11, original 13 and all-lengths 29. The mix of workloads complicates interpreting these as noise.
+5. The instrumented calls are separate from timing. Queue size counts active entries; allocation profiles omit historical cache on warm calls, interpreter RSS, and native allocations outside tracemalloc. The number of occupied cache entries is not the same as bytes.
+6. The backfill comparator implements the published caching idea in the local unweighted search. Its use of Python dicts, lack of author implementation parity, absence of the paper's other pruning rules and absence of an equal-byte budget preclude a claim against full JPSW. Its empty-map wins make any blanket speed claim untenable.
+7. Kinematic feasibility, recovery, pose estimation and control were never validated. Licensed or professional patent examination, owner-confirmed disclosure dates and native patent register review remain open.
+
+Verdict: the implementation survives as a conditional engineering optimization with reproducible counterexamples to general superiority. The broad invention claim does not survive. Test hardware allocations and query/update patterns with optimized baselines before attempting a publication-level novelty claim.

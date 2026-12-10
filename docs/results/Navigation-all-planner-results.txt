@@ -1,0 +1,31 @@
+PRIVATE NAVIGATION RESEARCH — ALL-PLANNER COMPETITION
+
+Finding: keep Certified Suffix + JPS and retain the new direct-route check as
+an optional improvement for open environments. It verifies a legal route that
+meets the obstacle-free distance before invoking expensive JPS scans.
+
+Cold 25 x 25 empty maps: 5.577 ms original, 0.346 ms new (93.8% lower).
+Cold random maps with 40% occupancy: 0.838 ms original, 1.150 ms new (37.3%
+higher). A failed direct check adds work before fallback. On a 1000 x 1000
+diagonal, the new method took 15.64 ms; the original timed out at one second.
+
+Fixed grid benchmark: original median 0.173 ms, new 0.169, deferred guarded
+D* Lite 0.147, all-lengths adaptive JPS 0.593, stock D* Lite 0.856, greedy
+0.954, A* 1.932, JPS 1.937, bidirectional A* 2.359 and Dijkstra 7.146.
+Certified suffix + A* was 0.197, eager guarded D* Lite 0.339, Theta* 4.631.
+All graph-optimal candidates matched independent reference costs. Greedy had
+higher mean cost; Theta* could take any-angle shortcuts.
+
+Closed-loop grid navigation: each planner chose its own steps. Original and
+new each reached the goal in 36/48 runs. On the continuous-motion test both
+reached 20/24, Theta* 21/24, RRT 10/24 and RRT* 13/24. Software point-robot
+results only. An adapter bug that caused backtracking was fixed and retested.
+
+RRT and RRT* solved 24/24 matched static tasks with a 100 ms search budget.
+RRT* produced shorter median paths; the raw CSV distinguishes first solution
+from refinement. Grid and continuous costs represent different path sets.
+
+87 tests passed. The experimental method passed 23,040 independent small-grid
+checks. The software and data are reproducible. No live ROS, Gazebo, Nav2 or
+embedded robot trial ran. The full report gives uncertainty, memory, limits,
+all competing methods and negative results. No GitHub push was performed.

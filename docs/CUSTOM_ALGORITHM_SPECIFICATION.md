@@ -1,0 +1,14 @@
+# Procedure
+On a cardinal probe, look up (origin,direction). On a miss scan to the structural stopping condition and apply the admission threshold to the traversable length. Use the current goal to decode the certificate. The bounded dictionary evicts its oldest entry at capacity. Edits scan resident keys and conservatively remove affected stripes. With C entries this costs O(C) per edit and O(C) extra space. Cold misses cost O(ray length); hits take expected O(1). The search frontier and path reconstruction are shared with online JPS.
+
+## Inputs, outputs and procedure
+A finite binary occupancy array with eight-connected unit and square-root-of-two edge costs, integer (row,column) endpoints, and a serialized stream of toggles. Unsupported movement costs or blocked endpoints return a failure PlanResult. On success it contains a cell-by-cell path, metric cost/length, wall time and queue statistics. Each call has its own parent and g tables. Retained state consists of a private grid copy, bounded FIFO dictionary, and hit/miss/invalidation counters. A new goal is permitted.
+
+1. Initialize OPEN at start. Pop the cell minimizing (g + octile, -g), breaking remaining ties by insertion sequence. If it is the goal, reconstruct all intervening cells.
+2. From start try all eight directions. Otherwise generate the baseline natural directions and forced alternatives based on the incoming direction. A diagonal step requires both flank cells free. During a diagonal jump, test both axial component jumps at each legal cell.
+3. For an axial probe, look up (origin,direction). On miss, count legal forward cells up to the first forced-branch cell inclusive or the wall exclusive. Store the count and whether a forced branch ended the scan if capacity and threshold admit it. Evict oldest when full. No suffix entries are installed.
+4. Return the current goal if it occurs on the traversable prefix, otherwise return the terminal forced cell if one exists. Otherwise the probe has no successor. Relax jump edges by octile cost and reinsert improvements. Empty OPEN means unreachable.
+5. For a changed grid bit, discard horizontal keys up to one row away and vertical keys up to one column away. Then plan a fresh search. There is no measured-density trigger, heuristic update, incremental distance repair, or optimality-bound controller.
+
+## Relation to the nine baselines
+Dijkstra orders by distance; A* adds a lower bound; greedy prioritizes estimated remaining distance. Bidirectional A* uses two frontiers. Online JPS supplies this planner's pruning, jump graph, ordering and reconstruction. Theta* uses visibility shortcuts and a different feasible path set. D* Lite repairs vertex consistency across edits. RRT samples a continuous tree; RRT* additionally rewires it. Only the axial probing procedure changes relative to the repository JPS.

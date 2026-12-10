@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local credentials, scratch output and packaging artifacts
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+/benchmarks/tmp/
+/results/local/
+
+# Archived experiment evidence retained for reproduction
+!experiments/benchmark/challenges.log
+!experiments/benchmark/test.log
+!experiments/competition/test.log

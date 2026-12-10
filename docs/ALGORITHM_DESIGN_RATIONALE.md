@@ -1,0 +1,2 @@
+# Experimental choice
+Retain baseline JPS expansion order. Store goal-independent results only for costly cardinal scans. Their dependency footprint is a stripe of three parallel lines. Evict entries intersecting an edited stripe. Short scans can cost less than caching, and a first query has no amortization. Compare disabled storage, unrestricted admission, selective admission and full flushing. Heuristic weighting and planner switching would introduce unrelated effects.

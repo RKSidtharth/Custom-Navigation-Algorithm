@@ -1,0 +1,61 @@
+ADAPTIVE NAVIGATION LAB — D* LITE COMPETITION
+Private results, 9 December 2026
+
+Verdict 3: useful optimisation without established patentable distinction.
+The new planner retains the last route and returns its remaining suffix if a
+moving start is on it and new obstacles leave every step legal. Opening a
+cell can create a shortcut, so it discards the certificate. Otherwise it runs
+ordinary online JPS. The earlier planners and benchmark evidence are preserved.
+
+Primary result: 20 held-out seeds, 229 eligible moving-start queries repeated
+three times (687 observations per planner). A fixed goal, one newly occupied
+cell, uniform 19 x 19 grid, eight map families. End-to-end software latency
+includes planner update processing, validation by the route guard, any search,
+and construction of the returned path. External benchmark validation is excluded.
+
+                               Median ms    P95 ms
+Certified suffix + JPS            0.173      3.426
+Stock D* Lite                     1.403     16.201
+Certified suffix + A*             0.177      4.535
+All-lengths adaptive JPS          1.091      2.630
+Eager guarded D* Lite             0.815     16.619
+
+Relative to stock D* Lite, pooled median was 87.7% lower. Across seeds, the
+median paired reduction was 87.8% (bootstrap 95% interval 86.4% to 88.1%).
+Every method found the same 522 reachable and 165 unreachable answers. All
+returned paths matched independent shortest-path cost. A* nearly matched the
+new median with the same guard; reuse explains most of the median advantage.
+
+Strongest counterexample: start trajectories in the main study were selected
+from A* reference routes. When a D* Lite reference selected the robot's steps,
+the new median was 0.224 ms and stock D* Lite took 1.004 ms. A D* Lite variant
+that checked the same certificate and deferred repair took only 0.126 ms.
+Its P95 was 11.848 ms versus 3.719 ms for the new method. Which prior route
+the robot follows changes the ranking. On route-blocking edits in the broader
+suite, stock D* Lite also had a lower median (1.678 versus 1.975 ms).
+
+Memory: the maximum sampled planner-allocation envelope on the primary replay
+was 21,724 bytes for the new method and 119,240 bytes for stock D* Lite. Both
+fit the 1 MiB experimental allocation budget. The Python process reached
+26,841,088 bytes RSS. These values cannot establish a hard embedded RAM bound.
+
+Validation: 84 tests passed. The independent exhaustive oracle checked 23,040
+small-grid queries, including 9,103 certificate hits. The broad suite recorded
+21,888 requests. No invalid returned path or optimum-cost mismatch was found.
+A 31- to 129-cell targeted locality study and a separate path-clearance replay
+are included. The proof that reuse preserves the previous path's optimality
+assumes a shortest fallback path, complete map updates and serialized calls.
+
+Robotics: an optional ROS bridge mode compares full occupancy snapshots and
+passes cell changes to the planner. Map delta and geometry reset passed unit
+tests. No live ROS middleware, Gazebo, Nav2, onboard CPU or robot test occurred.
+
+Research: following an existing path until newly discovered obstacles block
+it has substantial prior art. A new invention disclosure was unwarranted.
+Public exposure history remains unknown. No push or public release occurred.
+Next decisive test: let each planner drive its own robot trajectory on the
+same recorded environment and measure update-to-path latency and memory on
+the target CPU. Distinguish ordinary sensor noise from true map openings.
+
+Reproduce via experiments/competition/README.md. Full report index in
+docs/COMPETITION_CHECKPOINT.md. Measure times separately from profiling.

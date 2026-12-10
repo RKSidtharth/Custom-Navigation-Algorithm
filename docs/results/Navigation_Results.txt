@@ -1,0 +1,180 @@
+ADAPTIVE NAVIGATION ALGORITHM LABORATORY
+Results summary | Days 1 and 2, with the proposed Day 3 experiment
+
+DAY 1 — BASELINE IMPLEMENTATION AND VERIFICATION
+
+Nine Python planners were implemented and exercised. Dijkstra, A*, Greedy
+Best-First, Bidirectional A*, Jump Point Search (JPS), Theta*, and D* Lite
+use occupancy grids with strict diagonal clearance. RRT and RRT* plan in a
+continuous workspace and validate entire line segments against obstacles.
+D* Lite retains search state between queries and map edits.
+
+- 77 pytest tests passed. All 11 smoke workloads passed, including known
+  blocked cases. All nine executable examples returned valid paths.
+- A* and Bidirectional A* agreed with Dijkstra on 120 seeded queries across
+  four movement-cost models. JPS matched Dijkstra on 270 seeded queries.
+- D* Lite was checked against fresh Dijkstra runs for 300 incremental query
+  iterations, plus an explicit disconnect and reconnect test.
+- RRT and RRT* tree edges and returned paths passed collision validation in
+  the tested cases.
+- The Day 1 smoke CSV recorded 177 calls using seeds 7, 19, and 44.
+  There were 143 paths found and 34 unreachable or budget-exhausted queries.
+
+Day 1 example — multiple-route scenario, seed 7, one measurement per planner
+
+Planner              Path cost   Time (ms)   Grid expansions / tree vertices
+Dijkstra                39.113      21.801   692 expansions
+A*                      39.113      16.153   316 expansions
+Greedy Best-First       44.971       3.967    88 expansions
+Bidirectional A*        39.113      23.712   600 expansions
+JPS                     39.113       5.779     5 jump-state expansions
+Theta*                  37.202      75.709   314 expansions
+D* Lite                 39.113     130.932   373 expansions (cold query)
+RRT                     16.693       0.934    68 tree vertices
+RRT*                    12.065      91.260   641 tree vertices
+
+Theta* permits any-angle segments. The RRT-family costs come from a separate
+continuous workspace. The example timings illustrate behavior on one query.
+
+DAY 2 — COMPUTATIONAL INEFFICIENCY INVESTIGATION
+
+All nine planners were audited. The benchmark captured 1,085 records and
+produced 1,117 statistical summary rows and three figures. The final suite
+passed 79 pytest tests and 11 smoke workloads. The recorded outcomes break
+down as follows. Some records share a map, seed, or planner comparison.
+
+Batch                       Records   Paths found   No path reported
+Random obstacle density         750           630                120
+Structured grid scenarios       147           126                 21
+Open-grid scaling                 8             8                  0
+Dynamic wall edits               30            26                  4
+D* Lite repair profiles           6             5                  1
+Continuous sampling             144            86                 58
+Total                         1,085           881                204
+
+No-path outcomes include blocked grid queries and sampling runs that ended
+without a path within their budget. The result checks found no invalid
+returned paths in the recorded batches.
+
+1. Open-grid scaling — JPS expansions hide scan work
+
+Grid size       A* step attempts   JPS step attempts    A* seconds   JPS seconds
+100 × 100                   792              10,202        0.0043        0.0845
+250 × 250                 1,992              63,002        0.0112        0.6430
+500 × 500                 3,992             251,002        0.0296        2.4622
+1000 × 1000               7,992           1,002,002        0.0555        9.8672
+
+JPS expanded two jump states at every size. Each grid had a corner-to-corner
+query. Both planners matched the reference path cost within tolerance.
+JPS repeatedly scanned along rows and columns from successive diagonal
+positions. This accounts for quadratic step-attempt growth in this setup.
+The 1000 × 1000 JPS run took 34.86 seconds with profiling and trace
+processing, compared with 9.87 seconds unprofiled.
+
+2. Random obstacle density — the runtime advantage depends on the map
+
+The sweep covered 150 matched queries on 100 × 100 maps, with 30 queries
+per density and five planner runs per query. The median ratios below use
+successful matched JPS and A* queries. A ratio below 1 means JPS was faster.
+
+Obstacle density   Reachable queries   Median JPS time / A* time
+ 5%                          30/30                       1.83
+10%                          30/30                       1.14
+20%                          30/30                       0.79
+30%                          30/30                       0.65
+40%                           6/30                       0.61
+
+The 40% ratio describes the six reachable queries in that group.
+
+3. Structured maps — visibility checks and heuristic accuracy matter
+
+On the 100 × 100 multiple-route map at seed 0, Theta* ran 36,381
+line-of-sight checks. Those checks took 12.00 seconds cumulatively in the
+profiled run. The separate unprofiled total runtime was 3.87 seconds.
+On that map, JPS attempted 10,154 grid steps and A* attempted 32,536.
+
+On the U-shaped map at seed 0, A* popped 3,891 states. Of these, 3,784 were
+outside the returned path. Its heuristic underestimated remaining cost by
+51.75 units on average over uniquely popped reachable cells. The empty
+diagonal query had 100 pops and effectively zero average underestimation.
+Different topology and endpoints limit what this comparison can attribute
+to the heuristic alone.
+
+4. Dynamic maps — fewer repairs can still cost more elapsed time
+
+D* Lite and fresh A* agreed on reachability and path cost where applicable
+across all 12 paired post-edit comparisons (24 planner records).
+On a 250 × 250 grid after adding 125 blocked cells, D* Lite took 9.46 seconds
+to repair and 0.031 seconds to apply the edits. Fresh A* took 1.13 seconds.
+Removing the same cells took 126 D* Lite repair expansions versus 250 fresh
+A* expansions. The elapsed times were about 0.085 seconds for D* Lite,
+including updates, and 0.012 seconds for A*.
+
+In the 100 × 100 repair profile, inserting 50 blocked cells triggered
+31,724 vertex-update calls. Removing them triggered 853. These workloads
+used fixed starts and wall edits.
+
+5. Continuous sampling — path quality and first-solution time trade off
+
+Both planners succeeded on all 12 seeds at both tested budgets on the
+multiple-route scenario. At the 600-iteration budget, RRT found a first
+solution with median cost 15.05 in 0.64 ms. RRT* continued refining and
+returned median cost 12.37 in 48.1 ms. In four profiled RRT* runs at that
+budget, median cumulative times were 57.6 ms for nearest-neighbor queries,
+32.0 ms for radius scans, and 12.9 ms for collision checks. These profiled
+component times and the plain runtimes come from separate passes.
+
+DAY 3 — PROPOSED EXPERIMENT AND CURRENT STATUS
+
+Test whether reusing straight-line scan results across localized obstacle
+edits reduces total planning time. Invalidate cached scans when an edited
+cell could change a scan result or its corner-clearance check. Verify that
+the accelerated search returns the same successors as the online baseline
+and agrees with Dijkstra on seeded path costs. Compare with A*, JPS+,
+online block scanning, and Constrained JPS. Measure total time including
+preprocessing and invalidation, along with memory, cell probes, and path
+validity. Vary edit density and the number of queries per map revision.
+Day 2 supports this experiment. A new planner or novelty claim remains
+unestablished.
+
+Large-map scaling covered one open diagonal workload per size. Memory
+measurements covered Python allocations. Runtime values depend on the
+measured host and workload. The latest verified local commit is 21863e7.
+GitHub push was pending at the Day 2 checkpoint because the CLI lacked
+an authenticated session.
+
+Source reports
+- day1_development_report.md and results/day1_smoke.csv
+- DAY2_RESULTS_ANALYSIS.md and results/day2/ (raw data, summary, figures)
+- DAY3_CUSTOM_PLANNER_DIRECTION.md
+- Zhao, Harabor, and Stuckey, Reducing Redundant Work in Jump Point Search
+  https://harabor.net/data/papers/zhs-socs23-rrwijps.pdf
+
+DAYS 3–7 UPDATE
+The research prototype reuses cardinal ray scans across goal changes and
+invalidates cached scan lines near an occupancy edit. The finite cache has
+FIFO eviction. Related JPS work limits any claim of originality.
+
+Day 5 comparison: 7 map families x 5 seeds x 6 queries x 6 configurations.
+All 1,260 runs agreed with A* on reachability and successful path costs.
+Every returned edge was checked for legality. The six-query sequence covers
+cold start, warm reuse, a blocked cell, goal change and cell restoration.
+Maps are 31 x 23. Deterministic map families repeat geometry across seeds.
+Median time per query (milliseconds, includes planner-side edit handling):
+A* 1.607; online JPS 1.256; adaptive 0.468; full flush 0.544;
+admit all scan lengths 0.293; disable cache 1.310.
+Engine construction was outside the timer. Planner execution order was fixed.
+Caching helped on this workload; the proposed eight-cell threshold lost to
+admitting all lengths. Timing generalization, cache memory, and comparison
+against published accelerated JPS implementations need further experiments.
+
+Day 6: the Matplotlib viewer supports map edits, start/goal selection,
+three planners and replay of actual queue events. The viewer was exercised
+headlessly. The ROS 2 package maps occupancy and pose messages to paths.
+Occupancy conversion was checked locally. ROS middleware was unavailable.
+
+Release checkpoint: 81 tests passed with one warning. Source, history, raw
+trials and reports are packaged locally. GitHub publication remains pending:
+there is no configured remote or authenticated GitHub CLI session. Remaining
+work includes larger randomized and cold-cache workloads, uncertainty
+estimates, a side-by-side telemetry dashboard and a live ROS 2 smoke test.
