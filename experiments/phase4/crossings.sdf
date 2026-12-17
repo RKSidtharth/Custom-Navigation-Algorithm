@@ -1,0 +1,72 @@
+<sdf version="1.8">
+  <world name="phase4_replay">
+    <model name="robot">
+      <static>true</static>
+      <pose>0.0 0.0 0.38 0 0 0</pose>
+      <link name="body">
+        <visual name="disc">
+          <geometry>
+            <cylinder>
+              <radius>0.38</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <emissive>0.1 0.4 0.9 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="crossing_0">
+      <static>true</static>
+      <pose>17.73274083031356 -12.167323469381051 0.35 0 0 0</pose>
+      <link name="body">
+        <visual name="disc">
+          <geometry>
+            <cylinder>
+              <radius>0.35</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <emissive>0.95 0.35 0.1 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="crossing_1">
+      <static>true</static>
+      <pose>8.362950539469754 6.933201077043334 0.35 0 0 0</pose>
+      <link name="body">
+        <visual name="disc">
+          <geometry>
+            <cylinder>
+              <radius>0.35</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <emissive>0.95 0.35 0.1 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="crossing_2">
+      <static>true</static>
+      <pose>14.421159029747217 -12.842797604500616 0.35 0 0 0</pose>
+      <link name="body">
+        <visual name="disc">
+          <geometry>
+            <cylinder>
+              <radius>0.35</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <emissive>0.95 0.35 0.1 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

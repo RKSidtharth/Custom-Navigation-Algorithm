@@ -1,0 +1,13 @@
+Phase 2 | paired grid simulations | elapsed milliseconds including edits
+size   requests/method   hybrid   no probe   Phase 1   all_lengths   savings vs all_lengths
+25              672    1649.65    1781.61    4152.27    3345.67       50.7%
+Hybrid modes {'direct': 24, 'suffix': 274, 'jps': 372, 'swap': 2}
+100              30      28.48      29.21     136.08     160.82       82.3%
+250              30      47.14      41.51     216.27     253.96       81.4%
+500              30      52.10      49.86     454.51     445.61       88.3%
+Hybrid modes {'direct': 18, 'suffix': 18, 'jps': 54}
+exhaustive 23040 Counter({'suffix': 9103, 'jps': 7081, 'direct': 6781, 'probe': 75})
+dynamic 3840 Counter({'jps': 1826, 'suffix': 1750, 'direct': 236, 'swap': 16, 'probe': 12})
+
+25 uses eight map families. Larger maps have a five-row lane with a crossing obstacle.
+Three seeds per large size. No physical robot or live Gazebo validation.

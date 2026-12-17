@@ -1,0 +1,51 @@
+PHASE 7   |   Delayed sensing and localization recovery
+All 5,100 original forecast-controller rows reproduced.
+
+Standard warehouse  |  5100 matched seeds
+Median seconds for 4170 shared successes. Drift is median peak error in m.
+Method      Arrived   Moving  Stopped  Shelf  Total hits  Timeout   Time   Drift
+phase6         4642      261       33     15         309      149  24.75   0.031
+fusion         4651      271       26      3         300      149  24.75   0.028
+guarded        4654      259       18      7         284      162  26.50   0.028
+guarded minus phase6 in percentage points (paired 95% bootstrap interval)
+  Contact rate -0.49 [-1.29, +0.31]   Arrival rate +0.24 [-0.71, +1.20]
+guarded minus fusion in percentage points (paired 95% bootstrap interval)
+  Contact rate -0.31 [-1.14, +0.51]   Arrival rate +0.06 [-0.92, +1.04]
+guarded outcomes on baseline contact seeds {'moving_hit': 69, 'arrival': 224, 'timeout': 12, 'shelf': 3, 'stopped_hit': 1}
+New contacts on previously contact-free seeds 211
+
+Injected localization and scan faults  |  3000 matched seeds
+Median seconds for 1849 shared successes. Drift is median peak error in m.
+Method      Arrived   Moving  Stopped  Shelf  Total hits  Timeout   Time   Drift
+phase6         2190      429       81    162         672      138  27.00   0.584
+fusion         2639      262       17     11         290       71  24.75   0.033
+guarded        2652      244       11      1         256       92  28.75   0.029
+guarded minus phase6 in percentage points (paired 95% bootstrap interval)
+  Contact rate -13.87 [-15.50, -12.17]   Arrival rate +15.40 [+13.57, +17.23]
+guarded minus fusion in percentage points (paired 95% bootstrap interval)
+  Contact rate -1.13 [-2.50, +0.23]   Arrival rate +0.43 [-1.17, +2.03]
+guarded outcomes on baseline contact seeds {'arrival': 550, 'moving_hit': 97, 'timeout': 22, 'shelf': 1, 'stopped_hit': 2}
+New contacts on previously contact-free seeds 156
+
+Controlled delay sweep. The standard warehouse runs overlap this sweep.
+Delay    Baseline contacts    Fusion contacts   Guarded contacts   Guarded timeouts
+0.00 s                157                160                178               167
+0.25 s                278                269                286               166
+0.50 s                470                462                380               153
+
+Fresh warehouse seeds, motion checks at 500 ms only  |  3000 matched seeds
+Median seconds for 2583 shared successes. Drift is median peak error in m.
+Method      Arrived   Moving  Stopped  Shelf  Total hits  Timeout   Time   Drift
+phase6         2772      130       14      5         149       79  24.75   0.032
+fusion         2746      142       19      0         161       93  24.75   0.028
+scheduled      2751      131       15      2         148      101  25.75   0.028
+scheduled minus phase6 in percentage points (paired 95% bootstrap interval)
+  Contact rate -0.03 [-0.97, +0.90]   Arrival rate -0.70 [-1.80, +0.40]
+scheduled minus fusion in percentage points (paired 95% bootstrap interval)
+  Contact rate -0.43 [-1.17, +0.30]   Arrival rate +0.17 [-0.63, +0.97]
+scheduled outcomes on baseline contact seeds {'arrival': 99, 'moving_hit': 45, 'stopped_hit': 4, 'timeout': 1}
+New contacts on previously contact-free seeds 99
+0.00 s  967 seeds  contacts {'phase6': 25, 'fusion': 24, 'scheduled': 24}
+0.25 s  1020 seeds  contacts {'phase6': 47, 'fusion': 49, 'scheduled': 49}
+0.50 s  1013 seeds  contacts {'phase6': 77, 'fusion': 88, 'scheduled': 75}
+20,000 paired resamples per interval. Synthetic scenarios only. No safety guarantee.

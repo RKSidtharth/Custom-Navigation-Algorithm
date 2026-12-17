@@ -1,0 +1,49 @@
+Phase 8  |  Offline reinforcement learning for warehouse navigation
+12,000 exploratory episodes and 1,200 validation seeds
+Selected contact penalty 30    Fixed comparator cautious
+
+ familiar layouts  |  2,400 paired seeds per method
+Median seconds on 1497 shared successful runs
+Method       Arrivals  Contacts  Timeouts   Median s  Utility
+pursuit          1998       325        77      26.25  1154.79
+standard         2100       206        94      26.50  1485.54
+moderate         2129       151       120      33.25  1576.90
+cautious         2200        46       154      45.50  1771.86
+learned          2097       211        92      27.25  1467.70
+late_fixed       2276        46        78      43.50  1865.95
+late_q           2274        46        80      43.50  1863.20
+Learned minus cautious in percentage points, 95% paired bootstrap intervals
+Arrival rate -4.29 [-6.00, -2.58]    Contact rate +6.88 [+5.58, +8.17]
+Learned decisions {'standard': 26314, 'moderate': 6769, 'cautious': 2497}
+Runs with switching 2207
+Contacts avoided 44    New contacts 209
+Late Q minus cautious in percentage points, 95% paired intervals
+Arrival rate +3.08 [+2.38, +3.79]    Contact rate +0.00 [+0.00, +0.00]
+Late Q minus late_fixed in percentage points, 95% paired intervals
+Arrival rate -0.08 [-0.25, +0.08]    Contact rate +0.00 [+0.00, +0.00]
+Late Q decisions {'standard': 4995, 'moderate': 6180, 'cautious': 42991}
+Late Q runs with switching 2339
+
+ unseen layouts  |  2,400 paired seeds per method
+Median seconds on 1084 shared successful runs
+Method       Arrivals  Contacts  Timeouts   Median s  Utility
+pursuit          1685       512       203      26.50   455.23
+standard         1981       269       150      28.75  1220.55
+moderate         2028       146       226      35.00  1463.89
+cautious         2109        39       252      47.50  1677.60
+learned          1979       263       158      29.25  1224.80
+late_fixed       2211        36       153      44.50  1809.01
+late_q           2205        37       158      44.50  1799.88
+Learned minus cautious in percentage points, 95% paired bootstrap intervals
+Arrival rate -5.42 [-7.42, -3.42]    Contact rate +9.33 [+8.00, +10.67]
+Learned decisions {'standard': 26926, 'moderate': 9383, 'cautious': 2704}
+Runs with switching 2253
+Contacts avoided 33    New contacts 257
+Late Q minus cautious in percentage points, 95% paired intervals
+Arrival rate +4.00 [+3.17, +4.83]    Contact rate -0.08 [-0.33, +0.12]
+Late Q minus late_fixed in percentage points, 95% paired intervals
+Arrival rate -0.25 [-0.50, -0.04]    Contact rate +0.04 [+0.00, +0.12]
+Late Q decisions {'standard': 5181, 'moderate': 7570, 'cautious': 43434}
+Late Q runs with switching 2329
+
+Intervals resample seeds within these layout sets. No hardware or live Gazebo validation.

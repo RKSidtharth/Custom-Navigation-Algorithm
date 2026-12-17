@@ -1,0 +1,24 @@
+Phase 5   |   Warehouse simulation   |   5,100 matched seeds per method
+Median ticks include three goal dwell ticks on 4146 shared successes.
+
+Method         Arrived   Moving hits   Stopped hits   Timeout   Median ticks
+restricted        4351           566            130        53           32.0
+cautious          4748           132             79       141           33.0
+integrated        4811           141             39       109           34.0
+
+Arrival rates by layout in percent
+Straight               restricted 88.00   cautious 95.82   integrated 96.24
+Single offset          restricted 85.06   cautious 93.94   integrated 96.12
+Alternating offsets    restricted 82.88   cautious 89.53   integrated 90.65
+
+Integrated runs with at least one event
+reverse 1663
+stalls 1040
+reroutes 1040
+stale 2742
+recovered 2702
+
+Paired arrival differences in percentage points, bootstrap 95% intervals
+integrated minus restricted   +9.02 [+8.06, +9.98]
+integrated minus cautious   +1.24 [+0.69, +1.80]
+Intervals reflect this synthetic seed distribution only. No physical or live Gazebo validation.

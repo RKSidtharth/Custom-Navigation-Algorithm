@@ -1,0 +1,25 @@
+Phase 3   |   Single crossing obstacle   |   Grid simulation
+Each method uses the same scenarios. No plan ends a run immediately.
+Contacts exclude events after termination. Effort is in model units.
+
+ trials | 240 paired seeds
+Method       Arrived   Contact   No plan   Timeout   Median planning ms/run
+snapshot          169       71        0        0             5.13
+time_only         240        0        0        0             6.64
+predictive        240        0        0        0             8.52
+Mean values on 169 seeds completed by all three
+snapshot     ticks 67.686 effort 65.851 min_gap 0.299
+time_only    ticks 65.538 effort 64.241 min_gap 0.507
+predictive   ticks 65.947 effort 64.361 min_gap 0.826
+
+ burst | 120 paired seeds
+Method       Arrived   Contact   No plan   Timeout   Median planning ms/run
+snapshot          104       16        0        0             5.64
+time_only         106        6        8        0             9.31
+predictive        112        0        8        0            11.91
+Mean values on 100 seeds completed by all three
+snapshot     ticks 65.270 effort 64.308 min_gap 1.219
+time_only    ticks 64.570 effort 63.768 min_gap 1.092
+predictive   ticks 64.830 effort 63.811 min_gap 1.451
+
+300 independent comparisons passed. 193 solved and 107 infeasible.

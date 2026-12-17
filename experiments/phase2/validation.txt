@@ -1,0 +1,2 @@
+exhaustive 23040 Counter({'suffix': 9103, 'jps': 7081, 'direct': 6781, 'probe': 75})
+dynamic 3840 Counter({'jps': 1826, 'suffix': 1750, 'direct': 236, 'swap': 16, 'probe': 12})

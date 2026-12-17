@@ -1,0 +1,2 @@
+900 exact row replays matched across the three methods.
+29411 ticks checked for wheel odometry, static clearance and swept obstacle separation.

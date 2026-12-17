@@ -1,12 +1,42 @@
 # Adaptive Navigation Algorithm Lab
 
-**Can a mobile robot avoid a fresh search when its map changes?** This Python research project studies certified route reuse, optimality-aware navigation and the cost of replanning on dynamic occupancy grids. It includes nine classical planners, adaptive variants, a search viewer, a ROS 2 bridge, and the raw measurements behind the comparisons.
+How much does a rover need to know before it can navigate a warehouse? This Python and C++ lab compares path planning, predictive control and perception on matched simulated journeys. You can replay a scan stream, inspect recorded failures and rerun the experiments.
 
-![Example paths produced by A*, Theta* and RRT*](docs/day1_paths.png)
+![Simulated warehouse alongside the map inferred from raw LiDAR](experiments/phase9/LiDAR-replay.gif)
+
+## Start with the latest experiment
+
+Across 2,400 runs on four held-out layouts, the rover reached **2,211 goals** using raw LiDAR and a known shelf map. The simulator-labeled reference reached the same number of goals. Contacts rose from 36 to 42. Starting with only the boundary and no interior shelf map led to 2,141 arrivals, 38 contacts and 221 timeouts.
+
+[Phase 9 results](experiments/phase9/Phase9-results.txt) · [Raw trial data](experiments/phase9/unseen.csv) · [Perception code](algorithms/physics/perception.hpp)
+
+Try a recorded scan stream from the repository root with a C++17 compiler. The input provides an estimated pose and 72 ranges per scan. No obstacle IDs are supplied.
+
+```bash
+g++ -std=c++17 -O2 experiments/phase9/stream.cpp -o /tmp/navigation-tracker
+/tmp/navigation-tracker < experiments/phase9/logs/97001_ranges.csv > /tmp/tracks.csv
+head /tmp/tracks.csv
+```
+
+## Nine research phases
+
+| Phase | Research question | Evidence |
+|---|---|---|
+| [1 · Route reuse](experiments/phase1/README.md) | When can an old path remain optimal after a map change? | [Results](experiments/phase1/Phase1-results.txt) |
+| [2 · Hybrid planning](experiments/phase2/README.md) | Can indexed scans reduce replanning time? | [Results](experiments/phase2/Phase2-results.txt) |
+| [3 · Prediction](experiments/phase3/README.md) | Can a robot wait for a moving obstacle to pass? | [Results](experiments/phase3/Phase3-results.txt) |
+| [4 · Uncertainty](experiments/phase4/README.md) | How do noisy observations affect braking? | [Results](experiments/phase4/Phase4-results.txt) |
+| [5 · Warehouse control](experiments/phase5/README.md) | When do reversing and rerouting help? | [Results](experiments/phase5/Phase5-results.txt) |
+| [6 · Vehicle physics](experiments/phase6/README.md) | How do wheel slip and delayed LiDAR affect arrival rates? | [Results](experiments/phase6/Phase6-results.txt) |
+| [7 · Fault recovery](experiments/phase7/README.md) | Can sensor fusion handle missing scans and faulty localization? | [Results](experiments/phase7/Phase7-results.txt) |
+| [8 · Learning](experiments/phase8/README.md) | Does a learned controller selector beat a fixed schedule? | [Results](experiments/phase8/Phase8-results.txt) |
+| [9 · Perception](experiments/phase9/README.md) | Can the rover track obstacles and build its own shelf map? | [Results](experiments/phase9/Phase9-results.txt) |
+
+The phases use different workloads. Compare controllers within a phase. Phase 8 found that a fixed switch from cautious to standard control slightly outperformed its learned alternative. Phase 9 uses that fixed schedule. The experiments use simulated sensors, known warehouse boundaries and synthetic localization. Physical robot performance and live Gazebo execution remain unverified.
 
 ## Run the lab
 
-Use Python 3.10 or newer. The benchmark scripts that pin a CPU, read process memory or enforce signal-based deadlines require Linux. From the repository root:
+Use Python 3.10 or newer. The full suite also needs GCC with C++17 and OpenMP. Install DejaVu Sans to regenerate animations. The benchmark scripts that pin a CPU, read process memory or enforce signal-based deadlines require Linux. From the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -59,7 +89,7 @@ The fixed-input competition gives each grid planner identical maps, edits and en
 | D* Lite and route reuse | [Competition instructions](experiments/competition/README.md) | [Primary measurements](experiments/competition/primary.csv) |
 | All-planner tournament | [Tournament instructions](experiments/tournament/README.md) | [Per-family results](experiments/tournament/fixed_summary.csv) and [closed-loop episodes](experiments/tournament/closed_episodes.csv) |
 
-Run experiments in a separate checkout to preserve the archived CSVs. Linux host load, interpreter version, map family and warm state affect absolute timing. The tournament separates profiling from latency measurement and records censored timeouts. The recorded suite passed 87 tests, and the experimental planner passed 23,040 independent small-grid comparisons. These checks cover the tested implementations and movement model.
+Run experiments in a separate checkout to preserve the archived CSVs. Linux host load, interpreter version, map family and warm state affect absolute timing. The tournament separates profiling from latency measurement and records censored timeouts. The earlier tournament suite passed 87 tests, and the experimental planner passed 23,040 independent small-grid comparisons. These checks cover the tested implementations and movement model.
 
 ## Robotics integration and next validation
 

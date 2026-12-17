@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 5 · Warehouse replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f4;color:#142d3e;font:16px system-ui}
+main{max-width:1160px;margin:auto;padding:3vw}b{color:#007663;font-size:13px;letter-spacing:.13em}
+h1{letter-spacing:-.045em;font-size:clamp(28px,4vw,50px);margin:10px 0}p{color:#445d70;line-height:1.5;margin:8px 0 18px}
+section,.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+article{flex:1;min-width:min(320px,100%);background:white;padding:18px;border-radius:15px}
+h2{margin:0 0 12px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+span{font-size:14px;color:#426277;font-weight:500}canvas{width:100%;border-radius:7px}
+.controls{margin:16px 0}button,select{font:inherit;padding:10px 14px;border-radius:9px;border:1px solid #c1d2da;background:white;max-width:100%}
+button{background:#006d5c;color:white;min-width:90px;cursor:pointer}input{flex:1;accent-color:#007562;min-width:120px}
+output{font-variant-numeric:tabular-nums}small{display:block;margin-top:10px;color:#445d70}
+</style><main><b>ADAPTIVE NAVIGATION LAB &nbsp; / &nbsp; 05</b>
+<h1>Warehouse replay</h1>
+<p>Same obstacles, same sensor readings. Both controllers use wider margins. Only the integrated controller can reverse and request a new global route.</p>
+<div class="controls"><select aria-label="Scenario" id="scenario"></select><output id="info"></output></div>
+<section><article><h2>Cautious <span id="s0"></span></h2><canvas width="920" height="600"></canvas><small id="a0"></small></article>
+<article><h2>Integrated <span id="s1"></span></h2><canvas width="920" height="600"></canvas><small id="a1"></small></article></section>
+<div class="controls"><button id="play">Play</button><button id="reset">Reset</button><input aria-label="Tick" type="range" min="0" step="0.05" value="0" id="slider"><output id="tick"></output></div>
+<p>Teal robot · Orange obstacles · Blue goal · Dark shelves. The trail shows the executed route. A contact ends the run at the end of the detected tick.</p>
+<small>Five selected examples from 5,100 paired synthetic scenarios. Obstacle positions show simulation truth. Measurements were noisy and intermittently missing. Playback uses three simulated seconds per real second.</small>
+</main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), slider=$('slider'), sel=$('scenario')
+let active=false,last=0
+data.forEach(d=>sel.add(new Option(d.seed+'  /  '+d.label)))
+function display(){
+ const d=data[sel.selectedIndex],time=+slider.value
+ $('tick').textContent=time.toFixed(1)+' / '+slider.max+' s'
+ $('info').textContent=d.paths.length+' obstacles  ·  '+d.lag+' s delay'
+ document.querySelectorAll('canvas').forEach((canvas,i)=>{
+ const ctx=canvas.getContext('2d'),run=d.runs[i?'integrated':'cautious'],tr=run.trace
+ const t=Math.min(time,tr.length),k=Math.min(Math.floor(t),tr.length-1),u=t-k
+ const [,r,c,h,act,y,x,gap,detours,stale]=tr[k]
+ ctx.setTransform(40,0,0,40,20,20)
+ d.walls.forEach((row,j)=>row.forEach((v,l)=>{
+ ctx.fillStyle=v?'#283f51':'#f0f5f8';ctx.fillRect(l-.5,j-.5,1,1)
+ ctx.strokeStyle=v?'#344e62':'#d9e3ea';ctx.lineWidth=.017;ctx.strokeRect(l-.5,j-.5,1,1)}))
+ function dot(a,b,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill()}
+ dot(21,7,.45,'#4172db')
+ const px=c+(x-c)*u,py=r+(y-r)*u
+ ctx.strokeStyle='#169b89';ctx.lineWidth=.13;ctx.beginPath();ctx.moveTo(1,7)
+ for(let j=0;j<=k;j++)ctx.lineTo(tr[j][2],tr[j][1])
+ ctx.lineTo(px,py);ctx.stroke()
+ for(const path of d.paths){const [ox,oy]=path[k];dot(ox,oy+(path[k+1][1]-oy)*u,.35,'#e96b2f')}
+ dot(px,py,.38,'#006f61')
+ const theta=(h+u*(act=='R'?1:act=='L'?-1:0))*Math.PI/2
+ dot(px+.23*Math.cos(theta),py+.23*Math.sin(theta),.085,'white')
+ $('s'+i).textContent=t>=tr.length?run.status.replace('_',' '):({F:'Forward',B:'Reverse',S:'Slow',R:'Turn right',L:'Turn left',W:'Wait'})[act]
+ $('a'+i).textContent=detours+' route updates  ·  '+stale+' stale sensor ticks  ·  '+tr.length+' s run'
+ })
+}
+function pause(){active=false;$('play').textContent='Play'}
+function reset(){pause();slider.value=0;slider.max=Math.max(...Object.values(data[sel.selectedIndex].runs).map(r=>r.trace.length));display()}
+function frame(now){if(active){slider.value=+slider.value+(now-last)*.003;display();if(+slider.value>=+slider.max)pause()}last=now;requestAnimationFrame(frame)}
+sel.onchange=reset;slider.oninput=()=>{pause();display()};$('reset').onclick=reset
+$('play').onclick=()=>{if(active)return pause();if(+slider.value>=+slider.max)reset();active=true;$('play').textContent='Pause'}
+reset();requestAnimationFrame(frame)
+</script></html>

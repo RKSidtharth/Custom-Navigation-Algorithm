@@ -1,0 +1,45 @@
+Phase 9 | Raw LiDAR with and without a prior shelf map
+All 4,800 labeled baseline outcomes, distances and durations matched Phase 8.
+
+ familiar layouts | 2,400 seeds per method. Median seconds on 2123 shared arrivals.
+Method        Arrive    Moving  Stopped  Shelf   Total hits  Timeout  Median s
+labeled         2276        44        2      0         46       78     43.50
+raw_map         2287        45        2      0         47       66     43.50
+raw_unknown     2221        48       11      0         59      120     45.00
+raw_map minus labeled, percentage points (95% paired bootstrap)
+  Arrivals +0.46 [-0.25, +1.17]   Contacts +0.04 [-0.42, +0.50]
+  Frame-level matches 188046 of 189862 eligible objects
+  Precision 98.63%   Recall 99.04%   Mean matched error 0.095 m
+  ID switches across short gaps or consecutive matches 359
+  Same ID after zero-return gap 2517/2541 (99.06%)
+raw_unknown minus labeled, percentage points (95% paired bootstrap)
+  Arrivals -2.29 [-3.46, -1.12]   Contacts +0.54 [-0.08, +1.17]
+  Frame-level matches 185227 of 187342 eligible objects
+  Precision 86.76%   Recall 98.87%   Mean matched error 0.100 m
+  ID switches across short gaps or consecutive matches 401
+  Same ID after zero-return gap 2656/2689 (98.77%)
+  Interior shelf-cell precision 99.67%    Recall 63.24%
+  Interior observed 86.78%    Occupied IoU 63.11%
+
+ unseen layouts | 2,400 seeds per method. Median seconds on 1965 shared arrivals.
+Method        Arrive    Moving  Stopped  Shelf   Total hits  Timeout  Median s
+labeled         2211        33        2      1         36      153     44.50
+raw_map         2211        35        6      1         42      147     44.75
+raw_unknown     2141        31        2      5         38      221     47.50
+raw_map minus labeled, percentage points (95% paired bootstrap)
+  Arrivals +0.00 [-0.96, +0.96]   Contacts +0.25 [-0.12, +0.62]
+  Frame-level matches 194946 of 197263 eligible objects
+  Precision 98.54%   Recall 98.83%   Mean matched error 0.096 m
+  ID switches across short gaps or consecutive matches 365
+  Same ID after zero-return gap 2656/2672 (99.40%)
+raw_unknown minus labeled, percentage points (95% paired bootstrap)
+  Arrivals -2.92 [-4.38, -1.46]   Contacts +0.08 [-0.54, +0.71]
+  Frame-level matches 196605 of 199210 eligible objects
+  Precision 85.65%   Recall 98.69%   Mean matched error 0.101 m
+  ID switches across short gaps or consecutive matches 470
+  Same ID after zero-return gap 2883/2919 (98.77%)
+  Interior shelf-cell precision 99.70%    Recall 60.94%
+  Interior observed 85.63%    Occupied IoU 60.82%
+
+Known boundary and synthetic localization. No real sensor or physical robot validation.
+Two or more returns required for detection scoring. Reacquisition only counts rematched gaps up to 1.5 s.

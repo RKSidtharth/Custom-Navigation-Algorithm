@@ -1,0 +1,31 @@
+Phase 6   |   5,100 matched seeds per method   |   simulated warehouse
+Median completion times in seconds for 2434 shared arrivals, including dwell.
+Method         Arrive   Moving   Stopped  Shelf   Timeout    Median s
+pursuit          3028     1415       422    235         0       24.00
+static_mpc       3316     1723        12      9        40       24.50
+forecast_mpc     4642      261        33     15       149       24.25
+
+Forecast MPC outcomes
+layout 0 1700 {'arrival': 1622, 'moving_hit': 71, 'stopped_hit': 5, 'shelf': 2}
+layout 1 1700 {'arrival': 1495, 'moving_hit': 107, 'timeout': 82, 'stopped_hit': 11, 'shelf': 5}
+layout 2 1700 {'arrival': 1525, 'timeout': 67, 'moving_hit': 83, 'stopped_hit': 17, 'shelf': 8}
+friction 0.105 2550 {'arrival': 2331, 'moving_hit': 128, 'timeout': 69, 'stopped_hit': 13, 'shelf': 9}
+friction 0.23 2550 {'arrival': 2311, 'moving_hit': 133, 'timeout': 80, 'stopped_hit': 20, 'shelf': 6}
+lag 0 1674 {'arrival': 1554, 'timeout': 62, 'moving_hit': 41, 'stopped_hit': 9, 'shelf': 8}
+lag 1 1714 {'arrival': 1573, 'moving_hit': 86, 'timeout': 41, 'stopped_hit': 9, 'shelf': 5}
+lag 2 1712 {'arrival': 1515, 'moving_hit': 134, 'timeout': 46, 'stopped_hit': 15, 'shelf': 2}
+
+Paired difference in arrival rates, percentage points, 95% bootstrap intervals
+Forecast minus pursuit +31.65 [+30.22, +33.08]
+Forecast minus static_mpc +26.00 [+24.69, +27.29]
+
+Revisit of 180 previous contact seeds under changed dynamics and sensing
+{'arrival': 159, 'moving_hit': 17, 'timeout': 3, 'shelf': 1}
+This subset is descriptive. Direct cross-phase comparisons are confounded.
+Synthetic kinematics and sensing. No hardware or live simulator validation.
+
+Controlled delay sweep, same 5,100 scenes at each lag, forecast MPC only
+The original forecast row for each scene is included here again.
+0.00 s   4767 arrivals   157 contacts   176 timeouts
+0.25 s   4678 arrivals   278 contacts   144 timeouts
+0.50 s   4497 arrivals   470 contacts   133 timeouts

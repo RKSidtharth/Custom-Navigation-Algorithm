@@ -1,0 +1,1 @@
+300 independent comparisons passed. 193 solved and 107 infeasible.

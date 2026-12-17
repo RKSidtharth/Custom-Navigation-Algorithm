@@ -1,0 +1,17 @@
+Phase 4  |  1,200 shared scenarios  |  3,600 simulated runs
+Successful arrival includes four stationary ticks at the destination.
+The mean policy uses the same Kalman filter without uncertainty padding.
+Median ticks compare only the 588 seeds completed by all three policies.
+
+Policy      Arrived  Moving contact  Stopped contact  Timeout  Median ticks
+mean            619             371              210        0          35.0
+one_sigma      1090              64               46        0          37.0
+two_sigma      1164              22                2       12          39.0
+
+Two-sigma outcomes by sensor delay
+0 ticks   2/393 contacts (0.51%)   2 timeouts
+1 ticks   10/414 contacts (2.42%)   1 timeouts
+2 ticks   12/393 contacts (3.05%)   9 timeouts
+
+Straight segment only. Known obstacle identities. No simulator or hardware validation.
+The margin multiplier is a heuristic and does not guarantee a probability of safety.
